@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wetter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Wetter-Widget</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(1200px 600px at 50% -10%, #17171a 0%, #0a0a0b 60%);
+    color: #f4f4f5;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding: 24px 16px;
+  }
+  .widget {
+    width: min(92vw, 380px);
+    background: linear-gradient(165deg, #1b1b1e 0%, #121214 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+  .widget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .location {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+  .current {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 16px;
+  }
+  .temp {
+    font-size: 3.6rem;
+    font-weight: 200;
+    line-height: 1;
+    min-width: 96px;
+  }
+  .condition { display: flex; align-items: center; gap: 12px; }
+  .weather-icon { font-size: 2rem; }
+  #condition-text { font-size: 1rem; font-weight: 600; }
+  .meta { font-size: 0.78rem; color: #a1a1aa; margin-top: 4px; line-height: 1.5; }
+  .hours {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding-top: 14px;
+    margin-bottom: 12px;
+  }
+  .hour {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .hour-time { font-size: 0.72rem; color: #a1a1aa; }
+  .hour-icon { font-size: 1.2rem; }
+  .hour-temp { font-size: 0.95rem; font-weight: 600; }
+  .widget-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+    color: #71717a;
+  }
+  .foot-actions { display: flex; gap: 12px; }
+  .link-btn {
+    background: none;
+    border: none;
+    color: #a1a1aa;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-btn:hover { color: #e4e4e7; }
+  .search { margin-bottom: 14px; }
+  .search input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #f4f4f5;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .search input:focus { border-color: rgba(255, 255, 255, 0.25); }
+  .results { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .result {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e4e4e7;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .result:hover { background: rgba(255, 255, 255, 0.1); }
+  .result-empty { font-size: 0.8rem; color: #71717a; padding: 4px 2px; }
+</style>
+</head>
+<body>
+<main class="widget">
+  <header class="widget-head">
+    <div class="location" id="location">Wetter</div>
+    <button class="icon-btn" id="search-toggle" aria-label="Stadt suchen">⌕</button>
+  </header>
+
+  <form class="search" id="search-form" hidden>
+    <input id="search-input" type="text" placeholder="Stadt suchen …" autocomplete="off">
+    <div class="results" id="search-results"></div>
+  </form>
+
+  <section class="current">
+    <div class="temp" id="temp">–°</div>
+    <div class="condition">
+      <div class="weather-icon" id="weather-icon">🌡️</div>
+      <div>
+        <div id="condition-text">Wird geladen …</div>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hours" id="hours"></section>
+
+  <footer class="widget-foot">
+    <span id="updated"></span>
+    <div class="foot-actions">
+      <button class="link-btn" id="locate">Standort nutzen</button>
+      <button class="link-btn" id="refresh">Aktualisieren</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const WEATHER = {
+    0: ['Klar', '☀️'], 1: ['Überwiegend klar', '🌤️'], 2: ['Leicht bewölkt', '🌥️'], 3: ['Bedeckt', '☁️'],
+    45: ['Nebel', '🌫️'], 48: ['Reifnebel', '🌫️'],
+    51: ['Leichter Nieselregen', '🌦️'], 53: ['Nieselregen', '🌦️'], 55: ['Starker Nieselregen', '🌧️'],
+    56: ['Gefrierender Nieselregen', '🌧️'], 57: ['Gefrierender Nieselregen', '🌧️'],
+    61: ['Leichter Regen', '🌦️'], 63: ['Regen', '🌧️'], 65: ['Starker Regen', '🌧️'],
+    66: ['Gefrierender Regen', '🌧️'], 67: ['Gefrierender Regen', '🌧️'],
+    71: ['Leichter Schneefall', '🌨️'], 73: ['Schneefall', '🌨️'], 75: ['Starker Schneefall', '❄️'],
+    77: ['Schneegriesel', '🌨️'],
+    80: ['Leichte Regenschauer', '🌦️'], 81: ['Regenschauer', '🌧️'], 82: ['Heftige Regenschauer', '⛈️'],
+    85: ['Schneeschauer', '🌨️'], 86: ['Schneeschauer', '❄️'],
+    95: ['Gewitter', '⛈️'], 96: ['Gewitter mit Hagel', '⛈️'], 99: ['Gewitter mit Hagel', '⛈️']
+  };
+
+  const DEFAULT_LOCATION = { name: 'Berlin', country: 'Deutschland', latitude: 52.52, longitude: 13.405 };
+
+  function weatherInfo(code) {
+    return WEATHER[code] || ['Unbekannt', '🌡️'];
+  }
+
+  function loadLocation() {
+    try {
+      const raw = localStorage.getItem('widget-location');
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignore */ }
+    return DEFAULT_LOCATION;
+  }
+
+  function saveLocation(loc) {
+    try { localStorage.setItem('widget-location', JSON.stringify(loc)); } catch (e) { /* ignore */ }
+  }
+
+  let location = loadLocation();
+
+  async function loadWeather() {
+    document.getElementById('condition-text').textContent = 'Wird geladen …';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + location.latitude +
+      '&longitude=' + location.longitude +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code' +
+      '&daily=temperature_2m_max,temperature_2m_min' +
+      '&forecast_days=1&timezone=auto';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      render(await res.json());
+    } catch (err) {
+      document.getElementById('temp').textContent = '–°';
+      document.getElementById('condition-text').textContent = 'Wetter nicht erreichbar';
+      document.getElementById('meta').textContent = 'Bitte Verbindung prüfen';
+      document.getElementById('hours').innerHTML = '';
+      document.getElementById('updated').textContent = '';
+    }
+  }
+
+  function render(data) {
+    const c = data.current;
+    const info = weatherInfo(c.weather_code);
+    document.getElementById('location').textContent = location.name + (location.country ? ' · ' + location.country : '');
+    document.getElementById('temp').textContent = Math.round(c.temperature_2m) + '°';
+    document.getElementById('weather-icon').textContent = info[1];
+    document.getElementById('condition-text').textContent = info[0];
+    const parts = ['Gefühlt ' + Math.round(c.apparent_temperature) + '°'];
+    if (data.daily && data.daily.temperature_2m_max && data.daily.temperature_2m_max.length) {
+      parts.push('H ' + Math.round(data.daily.temperature_2m_max[0]) + '° / T ' + Math.round(data.daily.temperature_2m_min[0]) + '°');
+    }
+    parts.push(Math.round(c.wind_speed_10m) + ' km/h');
+    document.getElementById('meta').textContent = parts.join(' · ');
+    renderHours(data);
+    document.getElementById('updated').textContent = 'Aktualisiert ' +
+      new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderHours(data) {
+    const box = document.getElementById('hours');
+    box.innerHTML = '';
+    if (!data.hourly || !data.current) return;
+    const currentHour = data.current.time.slice(11, 13);
+    let start = data.hourly.time.findIndex(t => t.slice(11, 13) === currentHour);
+    if (start < 0) start = 0;
+    for (let i = start; i < Math.min(start + 4, data.hourly.time.length); i++) {
+      const col = document.createElement('div');
+      col.className = 'hour';
+      const label = i === start ? 'Jetzt' : data.hourly.time[i].slice(11, 16);
+      const icon = weatherInfo(data.hourly.weather_code[i])[1];
+      col.innerHTML = '<span class="hour-time">' + label + '</span>' +
+        '<span class="hour-icon">' + icon + '</span>' +
+        '<span class="hour-temp">' + Math.round(data.hourly.temperature_2m[i]) + '°</span>';
+      box.appendChild(col);
+    }
+  }
+
+  const form = document.getElementById('search-form');
+  const input = document.getElementById('search-input');
+  const results = document.getElementById('search-results');
+
+  document.getElementById('search-toggle').addEventListener('click', () => {
+    form.hidden = !form.hidden;
+    if (!form.hidden) input.focus();
+  });
+
+  form.addEventListener('submit', e => e.preventDefault());
+
+  let debounce;
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    const q = input.value.trim();
+    results.innerHTML = '';
+    if (q.length < 2) return;
+    debounce = setTimeout(() => searchCities(q), 300);
+  });
+
+  async function searchCities(q) {
+    try {
+      const res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(q) + '&count=5&language=de&format=json');
+      const data = await res.json();
+      results.innerHTML = '';
+      const list = data.results || [];
+      if (!list.length) {
+        results.innerHTML = '<div class="result-empty">Keine Orte gefunden</div>';
+        return;
+      }
+      list.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'result';
+        btn.textContent = r.name + (r.admin1 ? ', ' + r.admin1 : '') + (r.country ? ', ' + r.country : '');
+        btn.addEventListener('click', () => {
+          location = { name: r.name, country: r.country || '', latitude: r.latitude, longitude: r.longitude };
+          saveLocation(location);
+          form.hidden = true;
+          input.value = '';
+          results.innerHTML = '';
+          loadWeather();
+        });
+        results.appendChild(btn);
+      });
+    } catch (err) {
+      results.innerHTML = '<div class="result-empty">Suche fehlgeschlagen</div>';
+    }
+  }
+
+  document.getElementById('locate').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      document.getElementById('condition-text').textContent = 'Standort wird nicht unterstützt';
+      return;
+    }
+    document.getElementById('condition-text').textContent = 'Standort wird bestimmt …';
+    navigator.geolocation.getCurrentPosition(pos => {
+      location = {
+        name: 'Mein Standort',
+        country: '',
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude
+      };
+      saveLocation(location);
+      loadWeather();
+    }, () => {
+      document.getElementById('condition-text').textContent = 'Standortzugriff verweigert';
+    }, { timeout: 8000 });
+  });
+
+  document.getElementById('refresh').addEventListener('click', loadWeather);
+
+  loadWeather();
+})();
+</script>
+</body>
+</html>
