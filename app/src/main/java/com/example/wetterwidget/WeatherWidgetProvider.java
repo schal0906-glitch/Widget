@@ -14,6 +14,10 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
     public static final String KEY_NAME = "location_name";
     public static final String KEY_LAT = "location_lat";
     public static final String KEY_LON = "location_lon";
+    public static final String KEY_HAS_DATA = "weather_has_data";
+    public static final String KEY_TEMP = "weather_temp";
+    public static final String KEY_CONDITION = "weather_condition";
+    public static final String KEY_META = "weather_meta";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -23,49 +27,26 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
     }
 
     private void updateWidget(Context context, AppWidgetManager manager, int id) {
-        final PendingResult pendingResult = goAsync();
-        final Context appContext = context.getApplicationContext();
-        final AppWidgetManager widgetManager = manager;
-        final int widgetId = id;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_layout);
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    SharedPreferences prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                    String name = prefs.getString(KEY_NAME, "Berlin");
-                    double lat = prefs.getFloat(KEY_LAT, 52.52f);
-                    double lon = prefs.getFloat(KEY_LON, 13.405f);
+        views.setTextViewText(R.id.widget_location, prefs.getString(KEY_NAME, "Wetter"));
 
-                    Weather.Data data = Weather.fetchCurrent(lat, lon, name);
-                    RemoteViews views = new RemoteViews(appContext.getPackageName(), R.layout.widget_layout);
-                    views.setTextViewText(R.id.widget_location, data.location);
-                    views.setTextViewText(R.id.widget_temp, Math.round(data.temperature) + "°");
-                    views.setTextViewText(R.id.widget_condition,
-                            Weather.iconForCode(data.weatherCode) + " " + Weather.textForCode(data.weatherCode));
-                    views.setTextViewText(R.id.widget_meta,
-                            "Gefühlt " + Math.round(data.feelsLike) + "° · " + Math.round(data.windSpeed) + " km/h");
-                    attachClick(appContext, views);
-                    widgetManager.updateAppWidget(widgetId, views);
-                } catch (Exception e) {
-                    RemoteViews views = new RemoteViews(appContext.getPackageName(), R.layout.widget_layout);
-                    views.setTextViewText(R.id.widget_location, "Wetter");
-                    views.setTextViewText(R.id.widget_temp, "–°");
-                    views.setTextViewText(R.id.widget_condition, "Nicht erreichbar");
-                    views.setTextViewText(R.id.widget_meta, "Tippen zum Öffnen");
-                    attachClick(appContext, views);
-                    widgetManager.updateAppWidget(widgetId, views);
-                } finally {
-                    pendingResult.finish();
-                }
-            }
-        }).start();
-    }
+        if (prefs.getBoolean(KEY_HAS_DATA, false)) {
+            views.setTextViewText(R.id.widget_temp, prefs.getString(KEY_TEMP, "–°"));
+            views.setTextViewText(R.id.widget_condition, prefs.getString(KEY_CONDITION, ""));
+            views.setTextViewText(R.id.widget_meta, prefs.getString(KEY_META, ""));
+        } else {
+            views.setTextViewText(R.id.widget_temp, "–°");
+            views.setTextViewText(R.id.widget_condition, "Tippen zum Einrichten");
+            views.setTextViewText(R.id.widget_meta, "");
+        }
 
-    private void attachClick(Context context, RemoteViews views) {
         Intent intent = new Intent(context, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(context, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_root, pi);
+
+        manager.updateAppWidget(id, views);
     }
 }
