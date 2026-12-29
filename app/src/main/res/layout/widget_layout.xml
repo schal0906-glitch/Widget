@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/widget_background"
+    android:background="#121214"
     android:padding="16dp">
 
     <TextView
@@ -15,43 +15,30 @@
         android:textColor="#A1A1AA"
         android:textSize="12sp" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/widget_temp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="8dp">
+        android:text="–°"
+        android:textColor="#F4F4F5"
+        android:textSize="40sp"
+        android:layout_marginTop="8dp" />
 
-        <TextView
-            android:id="@+id/widget_temp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="–°"
-            android:textColor="#F4F4F5"
-            android:textSize="40sp" />
+    <TextView
+        android:id="@+id/widget_condition"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Wird geladen …"
+        android:textColor="#F4F4F5"
+        android:textSize="16sp"
+        android:layout_marginTop="4dp" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginStart="16dp"
-            android:layout_gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/widget_condition"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Wird geladen …"
-                android:textColor="#F4F4F5"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/widget_meta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text=""
-                android:textColor="#A1A1AA"
-                android:textSize="12sp"
-                android:layout_marginTop="4dp" />
-        </LinearLayout>
-    </LinearLayout>
+    <TextView
+        android:id="@+id/widget_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#A1A1AA"
+        android:textSize="12sp"
+        android:layout_marginTop="4dp" />
 </LinearLayout>
