@@ -46,6 +46,25 @@ public class MainActivity extends Activity {
                             editor.putFloat(WeatherWidgetProvider.KEY_LAT, (float) coords[0]);
                             editor.putFloat(WeatherWidgetProvider.KEY_LON, (float) coords[1]);
                             editor.apply();
+
+                            try {
+                                Weather.Data data = Weather.fetchCurrent(coords[0], coords[1], city);
+                                SharedPreferences.Editor ed2 =
+                                        getSharedPreferences(WeatherWidgetProvider.PREFS, MODE_PRIVATE).edit();
+                                ed2.putBoolean(WeatherWidgetProvider.KEY_HAS_DATA, true);
+                                ed2.putString(WeatherWidgetProvider.KEY_TEMP,
+                                        Math.round(data.temperature) + "°");
+                                ed2.putString(WeatherWidgetProvider.KEY_CONDITION,
+                                        Weather.iconForCode(data.weatherCode) + " "
+                                                + Weather.textForCode(data.weatherCode));
+                                ed2.putString(WeatherWidgetProvider.KEY_META,
+                                        "Gefühlt " + Math.round(data.feelsLike) + "° · "
+                                                + Math.round(data.windSpeed) + " km/h");
+                                ed2.apply();
+                            } catch (Exception ignored) {
+                                // Ort ist gespeichert, Wetterdaten sind optional
+                            }
+
                             updateWidgets();
                             runOnUiThread(new Runnable() {
                                 @Override
