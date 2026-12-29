@@ -4,8 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#121214"
-    android:padding="16dp">
+    android:background="#121214">
 
     <TextView
         android:id="@+id/widget_location"
@@ -21,8 +20,7 @@
         android:layout_height="wrap_content"
         android:text="–°"
         android:textColor="#F4F4F5"
-        android:textSize="40sp"
-        android:layout_marginTop="8dp" />
+        android:textSize="40sp" />
 
     <TextView
         android:id="@+id/widget_condition"
@@ -30,8 +28,7 @@
         android:layout_height="wrap_content"
         android:text="Wird geladen …"
         android:textColor="#F4F4F5"
-        android:textSize="16sp"
-        android:layout_marginTop="4dp" />
+        android:textSize="16sp" />
 
     <TextView
         android:id="@+id/widget_meta"
@@ -39,6 +36,5 @@
         android:layout_height="wrap_content"
         android:text=""
         android:textColor="#A1A1AA"
-        android:textSize="12sp"
-        android:layout_marginTop="4dp" />
+        android:textSize="12sp" />
 </LinearLayout>
